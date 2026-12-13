@@ -1884,10 +1884,11 @@ begin
                   executeMemWriteEnable         <= '0';
                   executeGTEReadEnable          <= '0';
                   executeCOP0WriteEnable        <= '0';
-                  
+                  execute_gte_writeEna          <= '0'; -- no stale GTE write after an exception (upstream PSX_MiSTer 88e2570)
+
                   executeStalltype              <= EXESTALLTYPE_NONE;
-                        
-               else     
+
+               else
                
 -- synthesis translate_off
                   pcOld2                        <= pcOld1;
@@ -1927,7 +1928,7 @@ begin
 
                   execute_gte_writeAddr         <= EXEgte_writeAddr;
                   execute_gte_writeData         <= EXEgte_writeData;
-                  execute_gte_writeEna          <= EXEgte_writeEna;
+                  execute_gte_writeEna          <= EXEgte_writeEna and not exceptionNew5; -- IRQ-killed MTC2/CTC2 must not reach the GTE (runs again after RFE)
 
                   execute_gte_cmdData           <= EXEgte_cmdData;
                   execute_gte_cmdEna            <= EXEgte_cmdEna;  
